@@ -1,0 +1,166 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f5f5;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #1a1a2e;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo { font-size: 1.1rem; font-weight: 700; margin-right: auto; }
+nav { display: flex; gap: 0.5rem; }
+nav button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+nav button:hover, nav button.active { background: rgba(255,255,255,0.15); }
+
+.status-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot.ok      { background: #4caf50; }
+.status-dot.fail    { background: #f44336; }
+.status-dot.unknown { background: #9e9e9e; }
+
+/* ── Page ── */
+main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+.page h2 { margin-bottom: 1.25rem; font-size: 1.3rem; }
+
+/* ── Input row ── */
+.input-row { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+.input-row input {
+  flex: 1;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.input-row input:focus { outline: 2px solid #1a1a2e; border-color: transparent; }
+.input-row button {
+  padding: 0.6rem 1.2rem;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: opacity 0.15s;
+}
+.input-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Spinner ── */
+.spinner {
+  width: 28px; height: 28px;
+  border: 3px solid #ddd;
+  border-top-color: #1a1a2e;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 1rem 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Error ── */
+.error-box {
+  background: #fff3f3;
+  border: 1px solid #f5c6c6;
+  color: #b00020;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+/* ── Filter chips ── */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.chips-label { font-size: 0.8rem; color: #666; }
+.chip {
+  background: #e8eaf6;
+  border-radius: 20px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+.chip-key { font-weight: 600; color: #3949ab; }
+
+/* ── Stone table ── */
+.stone-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.stone-table th, .stone-table td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+.stone-table th { background: #f0f0f0; font-weight: 600; }
+.stone-table tr:hover td { background: #fafafa; }
+.capitalize { text-transform: capitalize; }
+
+/* ── Note ── */
+.note {
+  color: #555;
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+
+/* ── Answer box ── */
+.answer-box {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-left: 4px solid #4caf50;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+.answer-box.refused { border-left-color: #ff9800; color: #555; }
+
+/* ── Sources ── */
+.sources { margin-top: 0.5rem; }
+.sources-used { font-size: 0.9rem; color: #444; margin-bottom: 0.5rem; }
+.toggle-btn {
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #555;
+}
+.toggle-btn:hover { background: #f0f0f0; }
+.chunks { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.chunk {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.chunk-header { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+.chunk-heading { font-weight: 600; font-size: 0.9rem; }
+.chunk-score { font-size: 0.8rem; color: #888; }
+.chunk-content { font-size: 0.85rem; color: #444; line-height: 1.5; white-space: pre-wrap; }

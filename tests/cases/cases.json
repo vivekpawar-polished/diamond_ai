@@ -1,0 +1,22 @@
+[
+  { "message": "1.5 carat oval 3 lakh tak", "expected": { "shape": "oval", "carat": 1.5, "budget_inr": 300000 } },
+  { "message": "round diamond dikhao", "expected": { "shape": "round", "carat": null, "budget_inr": null } },
+  { "message": "oval 5 lakh tak", "expected": { "shape": "oval", "carat": null, "budget_inr": 500000 } },
+  { "message": "do lakh me round diamond dikhao", "expected": { "shape": "round", "carat": null, "budget_inr": 200000 } },
+  { "message": "1.2 ct princes cut, 2.5L budget", "expected": { "shape": "princess", "carat": 1.2, "budget_inr": 250000 } },
+  { "message": "2 carat emerald", "expected": { "shape": "emerald", "carat": 2, "budget_inr": null } },
+  { "message": "cushion cut 1.5 carat, 3 lakh se kam", "expected": { "shape": "cushion", "carat": 1.5, "budget_inr": 300000 } },
+  { "message": "pear shape 0.9 ct", "expected": { "shape": "pear", "carat": 0.9, "budget_inr": null } },
+  { "message": "1 carat round 4 lakh", "expected": { "shape": "round", "carat": 1, "budget_inr": 400000 } },
+  { "message": "budget 1.5 lakh hai, kuch dikhao", "expected": { "shape": null, "carat": null, "budget_inr": 150000 } },
+  { "message": "mujhe engagement ring ke liye diamond chahiye", "expected": { "shape": null, "carat": null, "budget_inr": null } },
+  { "message": "aaj ka mausam kaisa hai", "expected": { "shape": null, "carat": null, "budget_inr": null } },
+  { "message": "hello", "expected": { "shape": null, "carat": null, "budget_inr": null } },
+  { "message": "oval 1.5 carat 50000 ke andar", "expected": { "shape": "oval", "carat": 1.5, "budget_inr": 50000 } },
+  { "message": "ek carat ka round, 3 lakh", "expected": { "shape": "round", "carat": 1, "budget_inr": 300000 } },
+  { "message": "3 lakh tak ke oval", "expected": { "shape": "oval", "carat": null, "budget_inr": 300000 } },
+  { "message": "princess cut dikhao 1.2 carat", "expected": { "shape": "princess", "carat": 1.2, "budget_inr": null } },
+  { "message": "emrald 2 carat 6 lakh", "expected": { "shape": "emerald", "carat": 2, "budget_inr": 600000 } },
+  { "message": "heart shape 1 carat", "expected": { "shape": null, "carat": 1, "budget_inr": null } },
+  { "message": "price kya hai?", "expected": { "shape": null, "carat": null, "budget_inr": null } }
+]

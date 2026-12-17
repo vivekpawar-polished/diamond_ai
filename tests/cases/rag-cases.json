@@ -1,0 +1,21 @@
+[
+  { "question": "return policy kya hai?", "expected": "Return Policy" },
+  { "question": "kitne din me wapas kar sakte hain?", "expected": "Return Policy" },
+  { "question": "refund kitne din me aata hai?", "expected": "Return Policy" },
+  { "question": "warranty kitni milti hai?", "expected": "Warranty" },
+  { "question": "stone kho jaye to warranty cover karegi?", "expected": "Warranty" },
+  { "question": "GIA certificate milega?", "expected": "Certificate" },
+  { "question": "certificate number stone par hota hai?", "expected": "Certificate" },
+  { "question": "delivery kitne din me hogi?", "expected": "Delivery" },
+  { "question": "custom order me kitna time lagta hai?", "expected": "Delivery" },
+  { "question": "delivery free hai kya?", "expected": "Delivery" },
+  { "question": "EMI milti hai kya?", "expected": "Payment aur EMI" },
+  { "question": "UPI se payment ho sakta hai?", "expected": "Payment aur EMI" },
+  { "question": "ring resize free hai kya?", "expected": "Ring Resizing" },
+  { "question": "resize ka charge kitna hai?", "expected": "Ring Resizing" },
+  { "question": "aap bitcoin lete ho?", "expected": null },
+  { "question": "aaj ka mausam kaisa hai", "expected": null },
+  { "question": "gold ka rate kya hai?", "expected": null },
+  { "question": "store kitne baje khulta hai?", "expected": null },
+  { "question": "company ka CEO kaun hai?", "expected": null }
+]

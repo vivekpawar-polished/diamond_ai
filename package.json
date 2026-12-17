@@ -1,0 +1,25 @@
+{
+  "name": "diamond-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev":             "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"cd web && npm run dev\"",
+    "setup":           "docker compose up -d && ollama pull llama3 && ollama pull nomic-embed-text",
+    "check":           "node index.mjs check",
+    "search":          "node index.mjs search",
+    "ingest":          "node index.mjs ingest",
+    "ask":             "node index.mjs ask",
+    "eval:extraction": "node index.mjs eval extraction",
+    "eval:sql":        "node index.mjs eval sql",
+    "eval:retrieval":  "node index.mjs eval retrieval",
+    "eval:answers":    "node index.mjs eval answers"
+  },
+  "dependencies": {
+    "cors":    "^2.8.6",
+    "express": "^5.3.0",
+    "pg":      "^8.13.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

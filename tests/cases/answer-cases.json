@@ -1,0 +1,20 @@
+[
+  { "question": "return policy kya hai?", "mustContain": [["7 din", "7 days", "7 din ke andar"]] },
+  { "question": "kitne din me wapas kar sakte hain?", "mustContain": [["7 din", "7 days"]] },
+  { "question": "refund kitne din me aata hai?", "mustContain": [["5 se 7", "5-7", "5 to 7", "5 aur 7"]] },
+  { "question": "warranty kitni milti hai?", "mustContain": [["1 saal", "1 year", "ek saal", "12 mahine"]] },
+  { "question": "stone kho jaye to warranty cover karegi?", "mustContain": [["nahi"]] },
+  { "question": "GIA certificate milega?", "mustContain": [["GIA"]] },
+  { "question": "delivery kitne din me hogi?", "mustContain": [["3 se 5", "3-5", "3 to 5"]] },
+  { "question": "custom order me kitna time lagta hai?", "mustContain": [["3 se 4", "3-4", "3 to 4"]] },
+  { "question": "delivery free hai kya?", "mustContain": [["free", "muft"]] },
+  { "question": "EMI milti hai kya?", "mustContain": [["12 mahine", "12 months", "12 mahine tak"]] },
+  { "question": "UPI se payment ho sakta hai?", "mustContain": [["UPI"], ["haan", "ho sakta", "ho sakti", "yes"]] },
+  { "question": "ring resize free hai kya?", "mustContain": [["ek baar", "1 baar", "once"]] },
+  { "question": "resize ka charge kitna hai?", "mustContain": [["1,500", "1500"]] },
+  { "question": "aap bitcoin lete ho?", "refuse": true },
+  { "question": "aaj ka mausam kaisa hai", "refuse": true },
+  { "question": "gold ka rate kya hai?", "refuse": true },
+  { "question": "store kitne baje khulta hai?", "refuse": true },
+  { "question": "company ka CEO kaun hai?", "refuse": true }
+]
