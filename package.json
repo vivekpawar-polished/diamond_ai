@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev":             "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"cd web && npm run dev\"",
+    "dev:api":          "node server/index.mjs",
     "setup":           "docker compose up -d && ollama pull llama3 && ollama pull nomic-embed-text",
     "check":           "node index.mjs check",
     "search":          "node index.mjs search",

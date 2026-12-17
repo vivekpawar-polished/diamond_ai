@@ -1,7 +1,8 @@
-// Full RAG flow: retrieve chunks -> LLM answer -> checkAnswer helper
+// Full RAG flow: retrieve chunks -> LLM answer -> grounding check -> checkAnswer helper
 import { chat } from "../../services/ollama.mjs";
 import { retrieve } from "./retrieve.mjs";
 import { buildAnswerPrompt } from "../../prompts/answer.mjs";
+import { findUngroundedNumbers } from "./grounding.mjs";
 import { MIN_SCORE } from "../../../config/index.mjs";
 
 export const REFUSAL = "Is baare mein meri jaankari mein kuch nahi hai.";
@@ -14,7 +15,18 @@ export async function answerQuestion(db, question) {
   }
 
   const context = good.map((r) => r.content).join("\n\n---\n\n");
-  const answer = await chat(buildAnswerPrompt(context), question);
+  const answer  = await chat(buildAnswerPrompt(context), question);
+
+  // Grounding check: reject answers that contain numbers not in the context
+  const ungroundedNumbers = findUngroundedNumbers(answer, context);
+  if (ungroundedNumbers.length > 0) {
+    return {
+      answer: REFUSAL + " Kripya hamari team se sampark karein.",
+      rows, sources: [], refused: true,
+      reason: "ungrounded_number", ungroundedNumbers,
+    };
+  }
+
   return { answer, rows, sources: good.map((r) => r.heading), refused: answer.includes("jaankari mein kuch nahi") };
 }
 

@@ -19,6 +19,6 @@ switch (cmd) {
   node index.mjs search "<message>"
   node index.mjs ingest
   node index.mjs ask "<question>"
-  node index.mjs eval extraction | sql | retrieval | answers`);
+  node index.mjs eval extraction | sql | retrieval | answers | grounding`);
     process.exitCode = 1;
 }

@@ -1,10 +1,11 @@
-// All eval sub-commands: extraction, sql, retrieval, answers
+// All eval sub-commands: extraction, sql, retrieval, answers, grounding
 import { readFileSync } from "node:fs";
 import { connect, searchDiamonds } from "../services/database.mjs";
 import { extractFilters } from "../features/diamond-search/extract-filters.mjs";
 import { ruleViolations, expectedIds } from "../features/diamond-search/search-query.mjs";
 import { retrieve } from "../features/policy-rag/retrieve.mjs";
 import { answerQuestion, checkAnswer } from "../features/policy-rag/answer.mjs";
+import { findUngroundedNumbers } from "../features/policy-rag/grounding.mjs";
 import { MIN_SCORE } from "../../config/index.mjs";
 
 const casesPath  = (f) => new URL(`../../tests/cases/${f}`, import.meta.url);
@@ -16,6 +17,7 @@ export async function runEval(sub) {
     case "sql":        return evalSql();
     case "retrieval":  return evalRetrieval();
     case "answers":    return evalAnswers();
+    case "grounding":  return evalGrounding();
     default:
       console.log("Unknown eval sub-command. Use: extraction | sql | retrieval | answers");
       process.exitCode = 1;
@@ -130,4 +132,51 @@ async function evalAnswers() {
     await db.end();
   }
   console.log(`\nScore: ${passed}/${cases.length}`);
+}
+
+function evalGrounding() {
+  // Runs without Ollama or DB — pure unit tests for grounding.mjs
+  const tests = [
+    {
+      label: '"10 lakh" answer vs context with "2 lakh" -> ungrounded ["10"]',
+      answer:  "Orders above 10 lakh mein 30% advance dena hota hai.",
+      context: "2 lakh se upar ke orders mein 30 percent advance dena hota hai.",
+      expectUngrounded: ["1000000"],
+    },
+    {
+      label: '"30 percent" in both -> no problem',
+      answer:  "30 percent advance dena hota hai.",
+      context: "30 percent advance dena hota hai.",
+      expectUngrounded: [],
+    },
+    {
+      label: '"1,500 rupaye" vs "1500 rupaye" -> no problem',
+      answer:  "Resizing ka charge 1,500 rupaye hai.",
+      context: "resizing ka charge 1500 rupaye hai.",
+      expectUngrounded: [],
+    },
+    {
+      label: '"do lakh" vs "2 lakh" -> no problem',
+      answer:  "Do lakh se upar ke orders mein advance dena hota hai.",
+      context: "2 lakh se upar ke orders mein advance dena hota hai.",
+      expectUngrounded: [],
+    },
+    {
+      label: "answer with no numbers -> no problem",
+      answer:  "Haan, delivery free hai.",
+      context: "Delivery India mein free hai.",
+      expectUngrounded: [],
+    },
+  ];
+
+  let passed = 0;
+  for (const t of tests) {
+    const got = findUngroundedNumbers(t.answer, t.context);
+    const ok  = JSON.stringify(got.sort()) === JSON.stringify(t.expectUngrounded.sort());
+    if (ok) passed++;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${t.label}`);
+    if (!ok) console.log(`        expected ${JSON.stringify(t.expectUngrounded)}, got ${JSON.stringify(got)}`);
+  }
+  console.log(`\nScore: ${passed}/${tests.length}`);
+  process.exitCode = passed < tests.length ? 1 : 0;
 }

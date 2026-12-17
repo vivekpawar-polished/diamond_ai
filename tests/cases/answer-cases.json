@@ -16,5 +16,7 @@
   { "question": "aaj ka mausam kaisa hai", "refuse": true },
   { "question": "gold ka rate kya hai?", "refuse": true },
   { "question": "store kitne baje khulta hai?", "refuse": true },
-  { "question": "company ka CEO kaun hai?", "refuse": true }
+  { "question": "company ka CEO kaun hai?", "refuse": true },
+  { "question": "kitne lakh se upar ke orders mein 30 percent advance dena hota hai?", "mustContain": [["2 lakh", "2 lakhs", "do lakh"]] },
+  { "question": "ring resize free hai kya?", "mustContain": [["ek baar", "1 baar", "once"]] }
 ]
