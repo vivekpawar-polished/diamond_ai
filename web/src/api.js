@@ -12,4 +12,5 @@ async function post(path, body) {
 
 export const searchDiamonds = (message)  => post("/api/search", { message });
 export const askQuestion    = (question) => post("/api/ask",    { question });
+export const sendChat       = (message)  => post("/api/chat",   { message });
 export const fetchHealth    = ()         => fetch("/api/health").then((r) => r.json()).catch(() => null);

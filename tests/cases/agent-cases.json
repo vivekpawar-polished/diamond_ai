@@ -1,0 +1,16 @@
+[
+  { "message": "1.5 carat oval dikhao aur uski warranty kya hai?",           "expectedTools": ["search_diamonds", "answer_policy"] },
+  { "message": "return policy kya hai?",                                      "expectedTools": ["answer_policy"] },
+  { "message": "oval 3 lakh tak dikhao",                                      "expectedTools": ["search_diamonds"] },
+  { "message": "round diamond dikhao aur delivery kitne din me hogi?",        "expectedTools": ["search_diamonds", "answer_policy"] },
+  { "message": "aaj ka mausam kaisa hai",                                     "expectedTools": [] },
+  { "message": "hello",                                                       "expectedTools": [] },
+  { "message": "2 carat emerald stone chahiye",                               "expectedTools": ["search_diamonds"] },
+  { "message": "refund kitne din mein aata hai?",                             "expectedTools": ["answer_policy"] },
+  { "message": "cushion cut 1.5 ct dikhao aur EMI ka option kya hai?",       "expectedTools": ["search_diamonds", "answer_policy"] },
+  { "message": "GIA certificate milega?",                                     "expectedTools": ["answer_policy"] },
+  { "message": "do lakh mein koi accha diamond hai?",                         "expectedTools": ["search_diamonds"] },
+  { "message": "emrald 2 carat 6 lakh tak dikhao",                           "expectedTools": ["search_diamonds"] },
+  { "message": "pear shape stone dikhao aur uska return policy batao",        "expectedTools": ["search_diamonds", "answer_policy"] },
+  { "message": "koi joke sunao",                                              "expectedTools": [] }
+]

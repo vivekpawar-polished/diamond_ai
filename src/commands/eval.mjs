@@ -1,4 +1,4 @@
-// All eval sub-commands: extraction, sql, retrieval, answers, grounding
+// All eval sub-commands: extraction, sql, retrieval, answers, grounding, router, agent
 import { readFileSync } from "node:fs";
 import { connect, searchDiamonds } from "../services/database.mjs";
 import { extractFilters } from "../features/diamond-search/extract-filters.mjs";
@@ -6,6 +6,10 @@ import { ruleViolations, expectedIds } from "../features/diamond-search/search-q
 import { retrieve } from "../features/policy-rag/retrieve.mjs";
 import { answerQuestion, checkAnswer } from "../features/policy-rag/answer.mjs";
 import { findUngroundedNumbers } from "../features/policy-rag/grounding.mjs";
+import { classify } from "../features/router/classify.mjs";
+import { runAgent } from "../features/agent/agent.mjs";
+import { TOOLS } from "../features/agent/tools.mjs";
+import { MESSAGES, detectLang, getSmallTalkReply } from "../../config/messages.mjs";
 import { MIN_SCORE } from "../../config/index.mjs";
 
 const casesPath  = (f) => new URL(`../../tests/cases/${f}`, import.meta.url);
@@ -18,8 +22,10 @@ export async function runEval(sub) {
     case "retrieval":  return evalRetrieval();
     case "answers":    return evalAnswers();
     case "grounding":  return evalGrounding();
+    case "router":     return evalRouter();
+    case "agent":      return evalAgent();
     default:
-      console.log("Unknown eval sub-command. Use: extraction | sql | retrieval | answers");
+      console.log("Unknown eval sub-command. Use: extraction | sql | retrieval | answers | grounding | router | agent");
       process.exitCode = 1;
   }
 }
@@ -179,4 +185,124 @@ function evalGrounding() {
   }
   console.log(`\nScore: ${passed}/${tests.length}`);
   process.exitCode = passed < tests.length ? 1 : 0;
+}
+
+async function evalRouter() {
+  // --- Unit tests (no Ollama/DB) for messages.mjs ---
+  console.log("--- Unit tests (no Ollama/DB) ---");
+  const unitTests = [
+    { label: 'route "other" (en) returns other text',      fn: () => getSmallTalkReply("other", "what is the weather?"),  contains: "Sorry" },
+    { label: 'route "other" (hi) returns other text',      fn: () => getSmallTalkReply("other", "aaj ka mausam kaisa hai"), contains: "madad nahi" },
+    { label: 'greeting (hi) returns namaste text',         fn: () => getSmallTalkReply("greeting", "namaste"),             contains: "Namaste" },
+    { label: 'greeting (en) returns hello text',           fn: () => getSmallTalkReply("greeting", "hello"),               contains: "Hello" },
+    { label: 'thanks (hi) returns swagat text',            fn: () => getSmallTalkReply("thanks", "shukriya"),              contains: "swagat" },
+    { label: 'thanks (en) returns welcome text',           fn: () => getSmallTalkReply("thanks", "thank you"),             contains: "welcome" },
+    { label: 'goodbye (hi) returns dhanyavad text',        fn: () => getSmallTalkReply("goodbye", "alvida"),               contains: "Dhanyavad" },
+    { label: 'goodbye (en) returns thank you text',        fn: () => getSmallTalkReply("goodbye", "bye"),                  contains: "Thank you" },
+    { label: 'detectLang: hinglish -> hi',                 fn: () => detectLang("return policy kya hai?"),                 contains: "hi" },
+    { label: 'detectLang: english -> en',                  fn: () => detectLang("What is the return policy?"),             contains: "en" },
+  ];
+  let unitPassed = 0;
+  for (const t of unitTests) {
+    const result = t.fn();
+    const ok = result.includes(t.contains);
+    if (ok) unitPassed++;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${t.label}`);
+    if (!ok) console.log(`        expected to contain "${t.contains}", got: ${result.slice(0, 80)}`);
+  }
+  console.log(`Unit: ${unitPassed}/${unitTests.length}\n`);
+
+  // --- LLM router tests ---
+  console.log("--- LLM router tests ---");
+  const cases = readCases("router-cases.json");
+  let passed = 0;
+  for (const [i, c] of cases.entries()) {
+    let got;
+    try { got = await classify(c.message); }
+    catch (e) { got = `ERROR: ${e.message}`; }
+    const ok = got === c.expected;
+    if (ok) passed++;
+    console.log(`${ok ? "PASS" : "FAIL"} ${String(i + 1).padStart(2)}  [${got.padEnd(16)}]  ${c.message}`);
+  }
+  console.log(`\nLLM router: ${passed}/${cases.length}`);
+  process.exitCode = (unitPassed < unitTests.length || passed < cases.length) ? 1 : 0;
+}
+
+async function evalAgent() {
+  // --- Unit tests (no Ollama/DB) using a fake model ---
+  console.log("--- Unit tests (no Ollama/DB) ---");
+  const unitResults = await runAgentUnitTests();
+  const unitPassed  = unitResults.filter((r) => r.ok).length;
+  for (const r of unitResults) {
+    console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.label}`);
+    if (!r.ok) console.log(`        ${r.detail}`);
+  }
+  console.log(`Unit: ${unitPassed}/${unitResults.length}\n`);
+
+  // --- Integration tests (needs Ollama + DB) ---
+  console.log("--- Integration tests ---");
+  const cases     = readCases("agent-cases.json");
+  let passed      = 0;
+  let totalSteps  = 0;
+
+  for (const [i, c] of cases.entries()) {
+    let toolsUsed, stepCount;
+    try {
+      const { steps } = await runAgent(c.message);
+      toolsUsed  = steps.filter((s) => s.tool).map((s) => s.tool);
+      stepCount  = steps.filter((s) => s.tool).length;
+    } catch (e) {
+      toolsUsed = [`ERROR: ${e.message}`];
+      stepCount = 0;
+    }
+    totalSteps += stepCount;
+    const ok = JSON.stringify(toolsUsed) === JSON.stringify(c.expectedTools);
+    if (ok) passed++;
+    console.log(`${ok ? "PASS" : "FAIL"} ${String(i + 1).padStart(2)}  ${c.message}`);
+    if (!ok) console.log(`        expected ${JSON.stringify(c.expectedTools)}, got ${JSON.stringify(toolsUsed)}`);
+  }
+
+  const avg = cases.length ? (totalSteps / cases.length).toFixed(1) : 0;
+  console.log(`\nIntegration: ${passed}/${cases.length}  |  avg steps: ${avg}`);
+  process.exitCode = (unitPassed < unitResults.length || passed < cases.length) ? 1 : 0;
+}
+
+// Unit tests for agent loop safety — uses fake model, no Ollama/DB
+async function runAgentUnitTests() {
+  const results = [];
+  const check   = (label, ok, detail = "") => results.push({ label, ok, detail });
+
+  // Test 1: max-steps limit
+  {
+    const { testMaxSteps } = await import("../features/agent/agent.mjs");
+    const steps = await testMaxSteps();
+    const toolCalls = steps.filter((s) => s.tool).length;
+    check("max-steps: stops after 4 tool calls", toolCalls <= 4, `got ${toolCalls} tool calls`);
+  }
+
+  // Test 2: duplicate call blocking
+  {
+    const { testDuplicateBlock } = await import("../features/agent/agent.mjs");
+    const steps = await testDuplicateBlock();
+    const errors = steps.filter((s) => s.error?.includes("duplicate"));
+    check("duplicate-call: blocked on second identical call", errors.length > 0, "no duplicate block found");
+  }
+
+  // Test 3: invalid JSON handling
+  {
+    const { testInvalidJson } = await import("../features/agent/agent.mjs");
+    const steps = await testInvalidJson();
+    const errors = steps.filter((s) => s.error?.includes("invalid JSON") || s.error?.includes("JSON"));
+    check("invalid-json: stops gracefully", errors.length > 0, "no invalid JSON error found");
+  }
+
+  // Test 4: unknown tool handling
+  {
+    const { testUnknownTool } = await import("../features/agent/agent.mjs");
+    const steps = await testUnknownTool();
+    const errors = steps.filter((s) => s.error?.includes("unknown tool"));
+    check("unknown-tool: stops gracefully", errors.length > 0, "no unknown tool error found");
+  }
+
+  return results;
 }
