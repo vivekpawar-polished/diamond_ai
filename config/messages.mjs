@@ -1,10 +1,12 @@
 // All customer-facing reply templates. Edit here, nowhere else.
 
 const CAPABILITIES_HI = `💎 Diamond dhoondhna: shape, carat aur budget batayein
-📋 Store policies: return, warranty, certificate, delivery, payment/EMI, ring resizing`;
+📋 Store policies: return, warranty, certificate, delivery, payment/EMI, ring resizing
+💬 General questions aur baatcheet`;
 
 const CAPABILITIES_EN = `💎 Find a diamond: tell me the shape, carat and budget
-📋 Store policies: return, warranty, certificate, delivery, payment/EMI, ring resizing`;
+📋 Store policies: return, warranty, certificate, delivery, payment/EMI, ring resizing
+💬 General questions and conversation`;
 
 export const MESSAGES = {
   hi: {
@@ -71,12 +73,9 @@ Please ask me one of these, for example:
 // Jawab jo document mein nahi mila (policy ka sawaal, par jawab nahi)
 export const REFUSAL = "Is baare mein meri jaankari mein kuch nahi hai.";
 
-// Hindi/Hinglish signal words — if any present, use "hi" templates
-const HI_WORDS = /\b(kya|hai|mein|ka|ki|ke|ko|se|aur|nahi|hain|tha|thi|karo|dikhao|batao|chahiye|milega|milti|hoga|hogi|lakh|hazar|tak|aapka|mujhe|humara|hamara|swagat|poochh|sawaal|jawab|shukriya|dhanyavad|namaste|alag|kitne|kitna|kaise|kaisa|kaun|kab|kyun|phir|sirf|bhi|par|lekin|agar|toh|wala|wali|wale|accha|theek|bahut|thoda|zyada|kam|upar|neeche|andar|bahar|alvida|milenge)\b/i;
-
-// Returns "hi" if message contains Hindi/Hinglish words, else "en"
+// Detect language: Hindi script or common Hinglish words → "hi", else "en"
 export function detectLang(message) {
-  return HI_WORDS.test(message) ? "hi" : "en";
+  return /[\u0900-\u097F]/.test(message) || /\b(kya|hai|mein|ka|ki|ke|dikhao|chahiye|batao|nahi|aur|tak|lakh|hazar|namaste|shukriya|dhanyavad|alvida)\b/i.test(message) ? "hi" : "en";
 }
 
 // Returns the right template string for a smalltalk sub-route

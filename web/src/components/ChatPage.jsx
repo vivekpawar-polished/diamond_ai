@@ -8,7 +8,7 @@ import { ErrorBox }    from "./ErrorBox.jsx";
 const ROUTE_LABEL = {
   diamond_search:  "Diamond search",
   policy_question: "Policy",
-  other:           "Out of scope",
+  other:           "General chat",
 };
 
 function BotMessage({ msg }) {
@@ -16,6 +16,7 @@ function BotMessage({ msg }) {
     <div className="msg msg-bot">
       <div className="msg-bubble">
         <span className="route-tag">{ROUTE_LABEL[msg.route] ?? msg.route}</span>
+        {msg.provider && <span className="provider-label">AI provider: {msg.provider}</span>}
         <p className="msg-text">{msg.reply}</p>
         {msg.filters && <FilterChips filters={msg.filters} />}
         {msg.stones?.length > 0 && <StoneTable stones={msg.stones} />}
@@ -64,7 +65,17 @@ export function ChatPage() {
     setMessages((m) => [...m, { type: "user", text }]);
     setLoading(true);
     try {
-      const data = await sendChat(text);
+      const history = [];
+      for (let i = 0; i < messages.length - 1; i++) {
+        if (messages[i].type === "user" && messages[i + 1].type === "bot") {
+          history.push(
+            { role: "user", content: messages[i].text.slice(0, 2000) },
+            { role: "assistant", content: messages[i + 1].reply.slice(0, 2000) },
+          );
+          i++;
+        }
+      }
+      const data = await sendChat(text, history.slice(-8));
       setMessages((m) => [...m, { type: "bot", ...data }]);
     } catch (err) {
       setError(err.message);
@@ -81,7 +92,7 @@ export function ChatPage() {
     <div className="chat-page">
       <div className="chat-thread">
         {messages.length === 0 && (
-          <p className="chat-hint">Diamond search ya store policy ke baare mein poochho.</p>
+          <p className="chat-hint">Diamonds, store policies, ya koi bhi sawaal poochho.</p>
         )}
         {messages.map((m, i) =>
           m.type === "user"

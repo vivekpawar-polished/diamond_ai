@@ -42,6 +42,7 @@ export function SearchPage() {
 
       {result && (
         <>
+          {result.provider && <p className="provider-label">AI provider: {result.provider}</p>}
           <FilterChips filters={result.filters} />
           {result.note
             ? <p className="note">{result.note}</p>

@@ -28,7 +28,7 @@ function formatValue(key, value) {
 export function FilterChips({ filters }) {
   if (!filters) return null;
   const chips = Object.entries(filters)
-    .filter(([, v]) => v != null)
+    .filter(([key, value]) => value != null && !["route", "clarification", "sort_order", "result_limit"].includes(key))
     .map(([k, v]) => ({ label: LABELS[k] ?? k, value: formatValue(k, v) }));
 
   if (chips.length === 0) return null;

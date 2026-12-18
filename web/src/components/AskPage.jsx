@@ -41,6 +41,7 @@ export function AskPage() {
 
       {result && (
         <>
+          {result.provider && <p className="provider-label">AI provider: {result.provider}</p>}
           <div className={`answer-box ${result.refused ? "refused" : ""}`}>
             {result.answer}
           </div>

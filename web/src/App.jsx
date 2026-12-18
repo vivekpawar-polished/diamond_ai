@@ -11,7 +11,7 @@ export default function App() {
 
   useEffect(() => { fetchHealth().then(setHealth); }, []);
 
-  const allOk = health?.ollama && health?.database;
+  const allOk = health?.ai && health?.database;
 
   return (
     <>
@@ -25,7 +25,7 @@ export default function App() {
         </nav>
         <span
           className={`status-dot ${health === null ? "unknown" : allOk ? "ok" : "fail"}`}
-          title={health === null ? "Checking…" : allOk ? "All systems up" : "Ollama or DB not ready"}
+          title={health === null ? "Checking…" : allOk ? "All systems up" : `${health?.provider ?? "AI provider"} or DB not ready`}
         />
       </header>
       <main className={page === "chat" ? "main-chat" : ""}>

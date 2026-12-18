@@ -43,6 +43,7 @@ export function AgentPage() {
 
       {result && (
         <>
+          {result.provider && <p className="provider-label">AI provider: {result.provider}</p>}
           {toolSteps.length > 0 && (
             <div className="agent-steps">
               {toolSteps.map((s, i) => (

@@ -16,14 +16,13 @@ export const CLARITY_INDEX  = Object.fromEntries(CLARITY_GRADES.map((v,i)=>[v,i]
 
 /**
  * Each filter entry:
- *   key          – the JSON key prefix used in AI output (e.g. "carat" → min_carat / max_carat)
- *   column       – actual DB column name
- *   type         – "numeric" | "enum" | "enum_range" | "string"
- *   values       – allowed values for enum/enum_range (null for numeric/string)
- *   orderedScale – for enum_range: the ordered array used to expand "D to F" → ['D','E','F']
- *   aliases      – map of customer spelling → canonical value (lowercase keys)
- *   supportsRange– true if min_X / max_X are valid AI output keys
- *   exactTolerance – for numeric: ±tolerance when only one value given (null = exact)
+ *   key            – JSON key prefix (e.g. "carat" → min_carat / max_carat)
+ *   column         – actual DB column name
+ *   type           – "numeric" | "enum" | "enum_range" | "string"
+ *   values         – allowed values for enum/enum_range (null for numeric/string)
+ *   orderedScale   – for enum_range: ordered array for range expansion
+ *   supportsRange  – true if min_X / max_X are valid AI output keys
+ *   exactTolerance – for numeric: ±tolerance for exact value queries
  */
 export const FILTER_CONFIG = [
   {
@@ -31,18 +30,6 @@ export const FILTER_CONFIG = [
     column: "shape",
     type: "enum",
     values: ["Round","Oval","Princess","Emerald","Cushion","Pear","Marquise","Radiant","Asscher","Heart"],
-    aliases: {
-      gol:"Round", "gol diamond":"Round", round:"Round",
-      oval:"Oval", ovall:"Oval", "oval shape":"Oval",
-      princess:"Princess", "princes cut":"Princess", "princess cut":"Princess",
-      emerald:"Emerald", emrald:"Emerald", emreld:"Emerald",
-      cushion:"Cushion", kushion:"Cushion", "cushion cut":"Cushion",
-      pear:"Pear", "pear shape":"Pear", nashpati:"Pear",
-      marquise:"Marquise", marquee:"Marquise",
-      radiant:"Radiant",
-      asscher:"Asscher",
-      heart:"Heart", dil:"Heart",
-    },
     supportsRange: false,
   },
   {
@@ -50,7 +37,6 @@ export const FILTER_CONFIG = [
     column: "carat",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: 0.1,
   },
@@ -60,7 +46,6 @@ export const FILTER_CONFIG = [
     type: "enum_range",
     values: COLOR_GRADES,
     orderedScale: COLOR_GRADES,
-    aliases: {},
     supportsRange: true,
   },
   {
@@ -69,7 +54,6 @@ export const FILTER_CONFIG = [
     type: "enum_range",
     values: CLARITY_GRADES,
     orderedScale: CLARITY_GRADES,
-    aliases: {},
     supportsRange: true,
   },
   {
@@ -77,11 +61,6 @@ export const FILTER_CONFIG = [
     column: "cut",
     type: "enum",
     values: CUT_GRADES,
-    aliases: {
-      ex:"Excellent", exc:"Excellent", excellent:"Excellent",
-      vg:"Very Good", "very good":"Very Good",
-      good:"Good", fair:"Fair", poor:"Poor",
-    },
     supportsRange: false,
   },
   {
@@ -89,7 +68,6 @@ export const FILTER_CONFIG = [
     column: "polish",
     type: "enum",
     values: POLISH_GRADES,
-    aliases: { ex:"Excellent", exc:"Excellent", excellent:"Excellent", vg:"Very Good" },
     supportsRange: false,
   },
   {
@@ -97,7 +75,6 @@ export const FILTER_CONFIG = [
     column: "symmetry",
     type: "enum",
     values: SYMMETRY_GRADES,
-    aliases: { ex:"Excellent", exc:"Excellent", excellent:"Excellent", vg:"Very Good" },
     supportsRange: false,
   },
   {
@@ -105,10 +82,6 @@ export const FILTER_CONFIG = [
     column: "fluorescence",
     type: "enum",
     values: FLUOR_GRADES,
-    aliases: {
-      none:"None", "no fluorescence":"None", "no fluor":"None", "fara fluorescence":"None",
-      faint:"Faint", medium:"Medium", strong:"Strong", "very strong":"Very Strong",
-    },
     supportsRange: false,
   },
   {
@@ -116,9 +89,6 @@ export const FILTER_CONFIG = [
     column: "lab",
     type: "enum",
     values: LAB_VALUES,
-    aliases: {
-      gia:"GIA", igi:"IGI", hrd:"HRD", ags:"AGS", egl:"EGL",
-    },
     supportsRange: false,
   },
   {
@@ -126,7 +96,6 @@ export const FILTER_CONFIG = [
     column: "price_inr",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -135,7 +104,6 @@ export const FILTER_CONFIG = [
     column: "depth_pct",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -144,7 +112,6 @@ export const FILTER_CONFIG = [
     column: "table_pct",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -153,7 +120,6 @@ export const FILTER_CONFIG = [
     column: "length_mm",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -162,7 +128,6 @@ export const FILTER_CONFIG = [
     column: "width_mm",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -171,7 +136,6 @@ export const FILTER_CONFIG = [
     column: "depth_mm",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -180,7 +144,6 @@ export const FILTER_CONFIG = [
     column: "ratio",
     type: "numeric",
     values: null,
-    aliases: {},
     supportsRange: true,
     exactTolerance: null,
   },
@@ -189,7 +152,6 @@ export const FILTER_CONFIG = [
     column: "cert_no",
     type: "string",
     values: null,
-    aliases: {},
     supportsRange: false,
   },
   {
@@ -197,7 +159,6 @@ export const FILTER_CONFIG = [
     column: "stock_id",
     type: "string",
     values: null,
-    aliases: {},
     supportsRange: false,
   },
   {
@@ -205,7 +166,6 @@ export const FILTER_CONFIG = [
     column: "inscription",
     type: "string",
     values: null,
-    aliases: {},
     supportsRange: false,
   },
   {
@@ -213,10 +173,6 @@ export const FILTER_CONFIG = [
     column: "availability",
     type: "enum",
     values: AVAIL_VALUES,
-    aliases: { available:"available", "in stock":"available", hold:"hold", sold:"sold" },
     supportsRange: false,
   },
 ];
-
-// Lookup by key for fast access
-export const FILTER_MAP = Object.fromEntries(FILTER_CONFIG.map((f) => [f.key, f]));

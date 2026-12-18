@@ -25,9 +25,14 @@ export async function getDiamondCount() {
   }
 }
 
-export async function queryDiamonds(db, f) {
+export async function queryDiamonds(db, f, options = {}) {
   const where  = [];
   const params = [];
+  const sortOrder = options.sortOrder ?? "price_asc";
+  const limit = options.limit ?? 10;
+
+  if (!["price_asc", "price_desc"].includes(sortOrder)) throw new Error("Invalid diamond sort order");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Diamond result limit must be between 1 and 100");
 
   function p(val) { params.push(val); return `$${params.length}`; }
 
@@ -69,8 +74,8 @@ export async function queryDiamonds(db, f) {
                       ratio::float, availability
                FROM diamonds
                ${whereClause}
-               ORDER BY price_inr, id
-               LIMIT 10`;
+               ORDER BY price_inr ${sortOrder === "price_desc" ? "DESC" : "ASC"}, id
+               LIMIT ${p(limit)}`;
 
   const { rows } = await db.query(sql, params);
   return rows;

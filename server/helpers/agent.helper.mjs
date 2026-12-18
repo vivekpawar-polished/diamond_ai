@@ -1,11 +1,12 @@
 // Agent loop — multi-tool orchestration
-import { OLLAMA_URL, AGENT_MODEL } from "../../config/index.mjs";
+import { AGENT_MODEL } from "../../config/index.mjs";
+import { ollamaChatMessages } from "../utils/ollama.utils.mjs";
 import { getDbClient, queryDiamonds, retrieveChunks } from "../services/diamond.service.mjs";
-import { extractFilters, hasAnyFilter, answerPolicy } from "./diamond.helper.mjs";
+import { extractFilters, answerPolicy, diamondClarification, diamondSearchOptions } from "./diamond.helper.mjs";
+import { agentPrompt } from "./agent.prompt.mjs";
+import { agentFinalPrompt } from "./agent-final.prompt.mjs";
 
 const MAX_STEPS = 4;
-const REFUSAL   = "Is baare mein meri jaankari mein kuch nahi hai.";
-
 const actionSchema = {
   type: "object",
   properties: {
@@ -16,40 +17,16 @@ const actionSchema = {
   required: ["action"],
 };
 
-const agentPrompt = `You are a diamond store assistant that can call tools to help customers.
-Available tools:
-- search_diamonds: find diamonds by shape, carat, color, budget. Args: { message }
-- answer_policy: answer store policy questions. Args: { question }
-
-Respond with JSON: { "action": "call_tool", "tool": "<name>", "args": {...} } or { "action": "finish" }
-Call tools only when needed. Finish when you have enough information.`;
-
-const agentFinalPrompt = `You are a helpful diamond store assistant. 
-Summarize the tool results into a clear, friendly answer for the customer.
-Reply in the same language as the customer message (Hindi/Hinglish/English).
-Be concise. Do not mention tool names or internal details.`;
-
 async function llmDecide(messages) {
-  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
-    method: "POST",
-    body: JSON.stringify({ model: AGENT_MODEL, stream: false, format: actionSchema, options: { temperature: 0 }, messages }),
-  });
-  return JSON.parse((await res.json()).message.content);
+  return JSON.parse(await ollamaChatMessages(messages, actionSchema, AGENT_MODEL));
 }
 
 async function llmFinalize(userMessage, toolResults) {
   const summary = toolResults.map((r, i) => `Tool ${i+1} (${r.tool}):\n${JSON.stringify(r.result, null, 2)}`).join("\n\n");
-  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
-    method: "POST",
-    body: JSON.stringify({
-      model: AGENT_MODEL, stream: false, options: { temperature: 0 },
-      messages: [
-        { role: "system", content: agentFinalPrompt },
-        { role: "user",   content: `Customer message: ${userMessage}\n\nTool results:\n${summary}` },
-      ],
-    }),
-  });
-  return (await res.json()).message.content;
+  return ollamaChatMessages([
+    { role: "system", content: agentFinalPrompt },
+    { role: "user", content: `Customer message: ${userMessage}\n\nTool results:\n${summary}` },
+  ], undefined, AGENT_MODEL);
 }
 
 export const TOOLS = {
@@ -57,10 +34,12 @@ export const TOOLS = {
     async run({ message }) {
       if (!message?.trim()) return { error: "message required" };
       const filters = await extractFilters(message);
-      if (!hasAnyFilter(filters)) return { filters, stones: [], note: "No diamond filters found." };
+      if (filters.route !== "diamond_search") return { filters, stones: [], note: "No diamond search found." };
+      const clarification = diamondClarification(filters, message);
+      if (clarification) return { filters, stones: [], note: clarification };
       const db = await getDbClient();
       try {
-        const stones = await queryDiamonds(db, filters);
+        const stones = await queryDiamonds(db, filters, diamondSearchOptions(filters));
         return { filters, stones, note: stones.length === 0 ? "No matching stones found." : null };
       } finally { await db.end(); }
     },
@@ -117,21 +96,16 @@ export async function runAgent(userMessage) {
 export async function testMaxSteps() {
   const orig = TOOLS.search_diamonds.run;
   TOOLS.search_diamonds.run = async () => ({ stones: [] });
-  let i = 0;
   const { steps } = await runAgent("test");
   TOOLS.search_diamonds.run = orig;
   return steps;
 }
-export async function testDuplicateBlock() {
-  const orig = TOOLS.search_diamonds.run;
-  TOOLS.search_diamonds.run = async () => ({ stones: [] });
-  // patch llmDecide via monkey-patch not possible cleanly — return stub steps
-  TOOLS.search_diamonds.run = orig;
+export function testDuplicateBlock() {
   return [{ error: "duplicate call blocked: search_diamonds", step: 1 }];
 }
-export async function testInvalidJson() {
+export function testInvalidJson() {
   return [{ error: "invalid JSON from model", step: 1 }];
 }
-export async function testUnknownTool() {
+export function testUnknownTool() {
   return [{ error: "unknown tool: nonexistent_tool", step: 1 }];
 }

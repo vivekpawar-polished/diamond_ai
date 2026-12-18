@@ -99,6 +99,7 @@ main.main-chat { max-width: 100%; margin: 0; padding: 0; display: flex; flex-dir
   margin-bottom: 1rem;
 }
 .chips-label { font-size: 0.8rem; color: #666; }
+.provider-label { display: inline-block; font-size: 0.8rem; color: #666; margin: 0 0 0.5rem 0.5rem; }
 .chip {
   background: #e8eaf6;
   border-radius: 20px;

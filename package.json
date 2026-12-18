@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev":             "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"cd web && npm run dev\"",
-    "dev:api":         "node server/index.mjs",
+    "dev":             "concurrently -n API,WEB -c cyan,magenta \"npm run dev:api\" \"cd web && npm run dev\"",
+    "dev:api":         "node --watch server/index.mjs",
     "dev:ts":          "concurrently -n API,WEB -c cyan,magenta \"tsx src/server/index.ts\" \"cd web && npm run dev\"",
     "dev:api:ts":      "tsx src/server/index.ts",
     "setup":           "docker compose up -d && ollama pull llama3 && ollama pull nomic-embed-text",

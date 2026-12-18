@@ -1,4 +1,5 @@
 [
+  { "message": "1 lak ka diamond dikhavo",                                          "expected": { "min_price_inr": null, "max_price_inr": 100000 } },
   { "message": "1.5 carat oval 3 lakh tak",                                         "expected": { "shape": "Oval",     "min_carat": 1.5, "max_carat": 1.5, "max_price_inr": 300000 } },
   { "message": "round diamond dikhao",                                               "expected": { "shape": "Round" } },
   { "message": "oval 5 lakh tak",                                                    "expected": { "shape": "Oval",     "max_price_inr": 500000 } },
