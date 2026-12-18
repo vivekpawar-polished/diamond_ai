@@ -1,7 +1,7 @@
-// Ollama HTTP calls: chat() and embed()
+// Third-party integration: Ollama HTTP API
 import { OLLAMA_URL, CHAT_MODEL, EMBED_MODEL } from "../../config/index.mjs";
 
-export async function chat(system, user) {
+export async function ollamaChat(system, user) {
   const res = await fetch(`${OLLAMA_URL}/api/chat`, {
     method: "POST",
     body: JSON.stringify({
@@ -10,7 +10,7 @@ export async function chat(system, user) {
       options: { temperature: 0 },
       messages: [
         { role: "system", content: system },
-        { role: "user", content: user },
+        { role: "user",   content: user },
       ],
     }),
   });
@@ -18,7 +18,7 @@ export async function chat(system, user) {
   return data.message.content;
 }
 
-export async function chatStructured(system, user, format) {
+export async function ollamaChatStructured(system, user, format) {
   const res = await fetch(`${OLLAMA_URL}/api/chat`, {
     method: "POST",
     body: JSON.stringify({
@@ -28,7 +28,7 @@ export async function chatStructured(system, user, format) {
       options: { temperature: 0 },
       messages: [
         { role: "system", content: system },
-        { role: "user", content: user },
+        { role: "user",   content: user },
       ],
     }),
   });
@@ -36,13 +36,17 @@ export async function chatStructured(system, user, format) {
   return JSON.parse(data.message.content);
 }
 
-// nomic-embed-text needs "search_document:" or "search_query:" prefix
-export async function embed(text, kind /* "document" | "query" */) {
+export async function ollamaEmbed(text, kind /* "document" | "query" */) {
   const res = await fetch(`${OLLAMA_URL}/api/embed`, {
     method: "POST",
     body: JSON.stringify({ model: EMBED_MODEL, input: `search_${kind}: ${text}` }),
   });
   const data = await res.json();
-  if (!data.embeddings) throw new Error("Embedding nahi mila: " + JSON.stringify(data) + " (Ollama update karo?)");
+  if (!data.embeddings) throw new Error("Embedding nahi mila: " + JSON.stringify(data));
   return data.embeddings[0];
+}
+
+export async function ollamaGetModels() {
+  const data = await fetch(`${OLLAMA_URL}/api/tags`).then((r) => r.json());
+  return data.models.map((m) => m.name);
 }

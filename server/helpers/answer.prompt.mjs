@@ -1,4 +1,4 @@
-import { REFUSAL } from "../features/policy-rag/answer.mjs";
+const REFUSAL = "Is baare mein meri jaankari mein kuch nahi hai.";
 
 export function buildAnswerPrompt(context) {
   return `You are a customer support assistant for a diamond jewellery store.

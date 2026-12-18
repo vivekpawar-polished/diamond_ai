@@ -4,16 +4,22 @@
   "type": "module",
   "scripts": {
     "dev":             "concurrently -n API,WEB -c cyan,magenta \"node server/index.mjs\" \"cd web && npm run dev\"",
-    "dev:api":          "node server/index.mjs",
+    "dev:api":         "node server/index.mjs",
+    "dev:ts":          "concurrently -n API,WEB -c cyan,magenta \"tsx src/server/index.ts\" \"cd web && npm run dev\"",
+    "dev:api:ts":      "tsx src/server/index.ts",
     "setup":           "docker compose up -d && ollama pull llama3 && ollama pull nomic-embed-text",
-    "check":           "node index.mjs check",
-    "search":          "node index.mjs search",
-    "ingest":          "node index.mjs ingest",
-    "ask":             "node index.mjs ask",
-    "eval:extraction": "node index.mjs eval extraction",
-    "eval:sql":        "node index.mjs eval sql",
-    "eval:retrieval":  "node index.mjs eval retrieval",
-    "eval:answers":    "node index.mjs eval answers"
+    "build":           "tsc",
+    "check":           "tsx cli/index.ts check",
+    "search":          "tsx cli/index.ts search",
+    "ingest":          "tsx cli/index.ts ingest",
+    "ask":             "tsx cli/index.ts ask",
+    "eval:extraction": "tsx cli/index.ts eval extraction",
+    "eval:sql":        "tsx cli/index.ts eval sql",
+    "eval:retrieval":  "tsx cli/index.ts eval retrieval",
+    "eval:answers":    "tsx cli/index.ts eval answers",
+    "eval:grounding":  "tsx cli/index.ts eval grounding",
+    "eval:router":     "tsx cli/index.ts eval router",
+    "eval:agent":      "tsx cli/index.ts eval agent"
   },
   "dependencies": {
     "cors":    "^2.8.6",
@@ -21,6 +27,12 @@
     "pg":      "^8.13.0"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@types/cors":    "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node":    "^22.0.0",
+    "@types/pg":      "^8.11.0",
+    "concurrently":   "^10.1.0",
+    "tsx":            "^4.19.0",
+    "typescript":     "^5.7.0"
   }
 }

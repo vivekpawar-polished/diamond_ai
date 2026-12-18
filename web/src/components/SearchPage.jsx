@@ -45,7 +45,12 @@ export function SearchPage() {
           <FilterChips filters={result.filters} />
           {result.note
             ? <p className="note">{result.note}</p>
-            : <StoneTable stones={result.stones} />}
+            : (
+              <>
+                <p className="results-count">{result.stones.length} diamond{result.stones.length !== 1 ? "s" : ""} found</p>
+                <StoneTable stones={result.stones} />
+              </>
+            )}
         </>
       )}
     </div>
